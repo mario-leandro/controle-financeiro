@@ -84,18 +84,18 @@ export default function AdicionarCategoria() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-violet-200">
-        <p className="text-violet-900 font-semibold">Carregando...</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f7f8]">
+        <p className="text-slate-900 font-semibold">Carregando...</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-screen flex justify-center items-start bg-violet-200">
-      <div className="w-full h-full flex flex-row justify-start items-start p-3 md:p-5 gap-5">
+    <div className="w-full min-h-screen bg-[#f5f7f8]">
+      <div className="mx-auto flex min-h-screen max-w-[1600px] gap-5 p-3 md:p-5">
         <NavegacaoUsuario />
 
-        <main className="w-full bg-violet-50 rounded-2xl shadow-lg p-5 md:p-8">
+        <main className="surface min-w-0 flex-1 p-5 pt-14 md:p-8 md:pt-8">
           {alerta && (
             <Alerta
               success={alerta.success}
@@ -105,10 +105,10 @@ export default function AdicionarCategoria() {
           )}
 
           <div className="mb-8">
-            <h1 className="text-2xl md:text-3xl font-bold text-violet-900">
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-900">
               Adicionar Categoria
             </h1>
-            <p className="text-sm md:text-base text-violet-700 mt-1">
+            <p className="text-sm md:text-base text-slate-500 mt-1">
               Crie categorias para organizar suas receitas e despesas.
             </p>
           </div>
@@ -118,7 +118,7 @@ export default function AdicionarCategoria() {
             className="max-w-2xl flex flex-col gap-5"
           >
             <div className="flex flex-col gap-3">
-              <label className="text-base font-semibold text-violet-900">
+              <label className="text-base font-semibold text-slate-900">
                 Nome da categoria
               </label>
               <input
@@ -126,18 +126,18 @@ export default function AdicionarCategoria() {
                 onChange={(e) => setNome(e.target.value)}
                 type="text"
                 placeholder="Ex: Salário, Alimentação, Transporte"
-                className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
               />
             </div>
 
             <div className="flex flex-col gap-3">
-              <label className="text-base font-semibold text-violet-900">
+              <label className="text-base font-semibold text-slate-900">
                 Tipo
               </label>
               <select
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value as TipoCategoria)}
-                className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
               >
                 <option value="">Selecione o tipo</option>
                 <option value="receita">Receita</option>
@@ -146,19 +146,19 @@ export default function AdicionarCategoria() {
             </div>
 
             <div className="flex flex-col gap-3">
-              <label className="text-base font-semibold text-violet-900">
+              <label className="text-base font-semibold text-slate-900">
                 Cor
               </label>
               <input
                 value={cor}
                 onChange={(e) => setCor(e.target.value)}
                 type="color"
-                className="w-20 h-12 rounded-lg border border-violet-300 bg-white"
+                className="w-20 h-12 rounded-lg border border-slate-200 bg-white"
               />
             </div>
 
             <div className="flex flex-col gap-3">
-              <label className="text-base font-semibold text-violet-900">
+              <label className="text-base font-semibold text-slate-900">
                 Ícone
               </label>
               <input
@@ -166,9 +166,9 @@ export default function AdicionarCategoria() {
                 onChange={(e) => setIcone(e.target.value)}
                 type="text"
                 placeholder="Ex: wallet, food, car, home"
-                className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
               />
-              <p className="text-xs text-violet-600">
+              <p className="text-xs text-slate-400">
                 Opcional. Pode usar nomes de ícones do{" "}
                 <a
                   className="underline font-semibold"
@@ -184,7 +184,7 @@ export default function AdicionarCategoria() {
               <button
                 type="submit"
                 disabled={salvando}
-                className="px-5 py-3 bg-violet-700 text-white rounded-lg hover:bg-violet-800 transition-colors disabled:opacity-60"
+                className="px-5 py-3 bg-slate-950 text-white rounded-xl hover:bg-emerald-700 transition-colors disabled:opacity-60"
               >
                 {salvando ? "Salvando..." : "Adicionar categoria"}
               </button>
@@ -192,7 +192,7 @@ export default function AdicionarCategoria() {
               <button
                 type="button"
                 onClick={() => router.push("/dashboard")}
-                className="px-5 py-3 bg-violet-100 text-violet-800 rounded-lg hover:bg-violet-200 transition-colors"
+                className="secondary-button"
               >
                 Cancelar
               </button>

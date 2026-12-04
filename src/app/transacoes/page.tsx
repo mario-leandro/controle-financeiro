@@ -1,246 +1,138 @@
 "use client";
-import "@/styles/globals.css";
-import NavegacaoUsuario from "@/components/NavegacaoUsuario";
+
+import AppShell from "@/components/AppShell";
 import BotaoFlutuante from "@/components/BotaoFlutuante";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Transaction } from "@/types/financeiro";
 import { getTransactions } from "@/services/dashboard";
+import { ArrowDownLeft, ArrowUpRight, Plus, Wallet } from "lucide-react";
+import Link from "next/link";
+
+const formatCurrency = (value: number) =>
+  value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+function TransactionTable({ items, emptyMessage }: { items: Transaction[]; emptyMessage: string }) {
+  if (items.length === 0) {
+    return <div className="px-6 py-10 text-center text-sm text-slate-400">{emptyMessage}</div>;
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="pl-6 text-xs text-slate-400">Descrição</TableHead>
+            <TableHead className="hidden text-xs text-slate-400 sm:table-cell">Categoria</TableHead>
+            <TableHead className="hidden text-xs text-slate-400 md:table-cell">Data</TableHead>
+            <TableHead className="pr-6 text-right text-xs text-slate-400">Valor</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((transaction) => {
+            const income = transaction.tipo === "receita";
+            return (
+              <TableRow key={transaction.id}>
+                <TableCell className="pl-6 font-medium text-slate-800">{transaction.descricao}</TableCell>
+                <TableCell className="hidden text-slate-500 sm:table-cell">{transaction.categoria_nome || "Sem categoria"}</TableCell>
+                <TableCell className="hidden text-slate-500 md:table-cell">{transaction.data_transacao || "—"}</TableCell>
+                <TableCell className={`pr-6 text-right font-semibold ${income ? "text-emerald-700" : "text-slate-800"}`}>
+                  {income ? "+" : "-"}{formatCurrency(Number(transaction.valor))}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
 
 export default function Transacoes() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [pageLoading, setPageLoading] = useState(true);
   const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading && !user) {
       router.push("/auth/login");
+      return;
     }
+    if (!user) return;
 
-    if (user) {
-      carregarTransacoes();
-    }
+    getTransactions(user.id)
+      .then(setTransactions)
+      .catch((error) => console.error("Erro ao carregar transações:", error))
+      .finally(() => setPageLoading(false));
   }, [loading, user, router]);
 
-  const carregarTransacoes = async () => {
-    try {
-      const data = await getTransactions(user!.id);
-      setTransactions(data);
-    } catch (error) {
-      console.error("Erro ao carregar transações:", error);
-    }
-  };
-
-  const transacoesEntrada = transactions.filter(
-    (transaction) => transaction.tipo === "receita",
-  );
-
-  const transacoesSaida = transactions.filter(
-    (transaction) => transaction.tipo === "despesa",
-  );
-
-  const totalEntradas = transacoesEntrada.reduce(
-    (acc, transaction) => acc + Number(transaction.valor),
-    0,
-  );
-
-  const totalSaidas = transacoesSaida.reduce(
-    (acc, transaction) => acc + Number(transaction.valor),
-    0,
-  );
-
-  const saldoFinal = totalEntradas - totalSaidas;
-
-  if (loading) {
+  if (loading || pageLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Carregando...</p>
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f7f8]">
+        <div className="size-8 animate-spin rounded-full border-2 border-slate-200 border-t-emerald-600" />
       </div>
     );
   }
 
-  if (!user) {
-    router.push("/auth/login");
-    return null;
-  }
+  if (!user) return null;
 
-  const toggleModal = () => {
-    router.push("/transacoes/receita");
-  };
+  const entradas = transactions.filter((item) => item.tipo === "receita");
+  const saidas = transactions.filter((item) => item.tipo === "despesa");
+  const totalEntradas = entradas.reduce((acc, item) => acc + Number(item.valor), 0);
+  const totalSaidas = saidas.reduce((acc, item) => acc + Number(item.valor), 0);
+  const saldoFinal = totalEntradas - totalSaidas;
+
+  const summaries = [
+    { label: "Entradas", value: totalEntradas, icon: ArrowDownLeft, color: "text-emerald-700 bg-emerald-50" },
+    { label: "Saídas", value: totalSaidas, icon: ArrowUpRight, color: "text-rose-600 bg-rose-50" },
+    { label: "Resultado", value: saldoFinal, icon: Wallet, color: "text-slate-700 bg-slate-100" },
+  ];
 
   return (
-    <div className="w-full h-screen flex justify-center items-start">
-      <div className="w-full h-full flex flex-row justify-start items-start p-3 md:p-5 gap-5">
-        {/* Navegação do Usuario */}
-        <NavegacaoUsuario />
-
-        <div className="w-full h-full flex flex-col gap-5">
-          <div className="w-full min-h-44 h-auto bg-violet-50 p-5 rounded-lg shadow-lg">
-            <div>
-              <p className="text-lg font-semibold text-violet-900 mb-5">
-                Resumo Financeiro
-              </p>
-              <div className="w-full flex flex-row justify-start items-center gap-5">
-                <div className="w-1/4 flex flex-col justify-between items-start shadow-lg rounded-lg gap-3 p-5 bg-violet-200">
-                  <p className="text-lg font-semibold text-green-900">
-                    Total de Entradas
-                  </p>
-                  <p className="text-2xl font-bold text-green-900">
-                    {totalEntradas.toLocaleString("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    })}
-                  </p>
-                </div>
-                <div className="w-1/4 flex flex-col justify-between items-start shadow-lg rounded-lg gap-3 p-5 bg-violet-200">
-                  <p className="text-lg font-semibold text-red-900">
-                    Total de Saídas
-                  </p>
-                  <p className="text-2xl font-bold text-red-900">
-                    {totalSaidas.toLocaleString("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    })}
-                  </p>
-                </div>
-                <div className="w-1/4 flex flex-col justify-between items-start shadow-lg rounded-lg gap-3 p-5 bg-violet-200">
-                  <p className="text-lg font-semibold text-blue-900">
-                    Saldo Final
-                  </p>
-                  <p className="text-2xl font-bold text-blue-900">
-                    {saldoFinal.toLocaleString("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    })}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-between items-start md:flex-row gap-5">
-            <div className="w-full flex flex-row justify-center items-start gap-5">
-              <div className="w-1/2 flex flex-col justify-between items-start shadow-lg rounded-lg gap-3 p-5 bg-violet-50 mr-5">
-                <p className="text-lg font-semibold text-violet-900">
-                  Transações de Saída
-                </p>
-                <div className="w-full flex flex-col">
-                  {/* Aqui vai ficar as transações cadastradas pelo usuario */}
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-violet-950">
-                          Descrição
-                        </TableHead>
-                        <TableHead className="text-violet-950">
-                          Categoria
-                        </TableHead>
-                        <TableHead className="text-violet-950">Data</TableHead>
-                        <TableHead className="text-violet-950">Valor</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {transacoesSaida.length === 0 ? (
-                        <TableRow>
-                          <TableCell className="text-violet-900">
-                            Nenhuma transação encontrada
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        transacoesSaida.map((transaction) => (
-                          <TableRow key={transaction.id}>
-                            <TableCell className="text-violet-900">
-                              {transaction.descricao}
-                            </TableCell>
-                            <TableCell className="text-violet-900">
-                              {transaction.categoria_nome}
-                            </TableCell>
-                            <TableCell className="text-violet-900">
-                              {transaction.data_transacao}
-                            </TableCell>
-                            <TableCell className="text-violet-900">
-                              {transaction.valor.toLocaleString("pt-BR", {
-                                style: "currency",
-                                currency: "BRL",
-                              })}
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              </div>
-              <div className="w-1/2 flex flex-col justify-between items-start shadow-lg rounded-lg gap-3 p-5 bg-violet-50 mr-5">
-                <p className="text-lg font-semibold text-violet-900">
-                  Transações de Entrada
-                </p>
-                <div className="w-full flex flex-col">
-                  {/* Aqui vai ficar as transações cadastradas pelo usuario */}
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-violet-950">
-                          Descrição
-                        </TableHead>
-                        <TableHead className="text-violet-950">
-                          Categoria
-                        </TableHead>
-                        <TableHead className="text-violet-950">Data</TableHead>
-                        <TableHead className="text-violet-950">Valor</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {transacoesEntrada.length === 0 ? (
-                        <TableRow>
-                          <TableCell className="text-violet-900">
-                            Nenhuma transação encontrada
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        transacoesEntrada.map((transaction) => (
-                          <TableRow key={transaction.id}>
-                            <TableCell className="text-violet-900">
-                              {transaction.descricao}
-                            </TableCell>
-                            <TableCell className="text-violet-900">
-                              {transaction.categoria_nome}
-                            </TableCell>
-                            <TableCell className="text-violet-900">
-                              {transaction.data_transacao}
-                            </TableCell>
-                            <TableCell className="text-violet-900">
-                              {transaction.valor.toLocaleString("pt-BR", {
-                                style: "currency",
-                                currency: "BRL",
-                              })}
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Botão para adicionar receita/despesa */}
-          <BotaoFlutuante onClick={toggleModal} />
-
-          {/* Modal para escolher opções de ganho e gasto */}
-          {/* <Modal isOpen={isModalOpen} onClose={toggleModal} /> */}
+    <AppShell>
+      <header className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-emerald-700">Movimentações</p>
+          <h1 className="page-heading mt-1">Transações</h1>
+          <p className="page-description">Acompanhe todas as entradas e saídas.</p>
         </div>
+        <Link href="/transacoes/receita" className="primary-button hidden sm:inline-flex">
+          <Plus size={17} /> Nova transação
+        </Link>
+      </header>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {summaries.map(({ label, value, icon: Icon, color }) => (
+          <section key={label} className="surface p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-500">{label}</p>
+              <span className={`flex size-9 items-center justify-center rounded-full ${color}`}><Icon size={17} /></span>
+            </div>
+            <p className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">{formatCurrency(value)}</p>
+          </section>
+        ))}
       </div>
-    </div>
+
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-2">
+        <section className="surface overflow-hidden">
+          <div className="border-b border-slate-100 px-6 py-5">
+            <h2 className="font-semibold text-slate-900">Entradas</h2>
+            <p className="mt-1 text-xs text-slate-400">{entradas.length} movimentações</p>
+          </div>
+          <TransactionTable items={entradas} emptyMessage="Nenhuma entrada encontrada" />
+        </section>
+        <section className="surface overflow-hidden">
+          <div className="border-b border-slate-100 px-6 py-5">
+            <h2 className="font-semibold text-slate-900">Saídas</h2>
+            <p className="mt-1 text-xs text-slate-400">{saidas.length} movimentações</p>
+          </div>
+          <TransactionTable items={saidas} emptyMessage="Nenhuma saída encontrada" />
+        </section>
+      </div>
+      <BotaoFlutuante onClick={() => router.push("/transacoes/receita")} />
+    </AppShell>
   );
 }

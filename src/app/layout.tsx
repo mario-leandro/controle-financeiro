@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body
-        className={`${inter.variable} antialiased min-h-screen bg-violet-200 flex justify-center items-center relative`}
+        className={`${inter.variable} antialiased min-h-screen bg-[#f5f7f8] text-slate-900`}
       >
         <AuthProvider>{children}</AuthProvider>
       </body>

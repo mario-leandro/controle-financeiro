@@ -34,17 +34,17 @@ export default function AdicionarConta() {
     e.preventDefault();
 
     if (!user) {
-      alert("Usuário não autenticado.");
+      setAlerta({ success: false, message: "Usuário não autenticado." });
       return;
     }
 
     if (!nome.trim()) {
-      alert("Informe o nome da conta.");
+      setAlerta({ success: false, message: "Informe o nome da conta." });
       return;
     }
 
     if (!tipoConta) {
-      alert("Selecione o tipo da conta.");
+      setAlerta({ success: false, message: "Selecione o tipo da conta." });
       return;
     }
 
@@ -84,18 +84,18 @@ export default function AdicionarConta() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-violet-200">
-        <p className="text-violet-900 font-semibold">Carregando...</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f7f8]">
+        <p className="text-slate-900 font-semibold">Carregando...</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-screen flex justify-center items-start bg-violet-200">
-      <div className="w-full h-full flex flex-row justify-start items-start p-3 md:p-5 gap-5">
+    <div className="w-full min-h-screen bg-[#f5f7f8]">
+      <div className="mx-auto flex min-h-screen max-w-[1600px] gap-5 p-3 md:p-5">
         <NavegacaoUsuario />
 
-        <main className="w-full bg-violet-50 rounded-2xl shadow-lg p-5 md:p-8">
+        <main className="surface min-w-0 flex-1 p-5 pt-14 md:p-8 md:pt-8">
           {alerta && (
             <Alerta
               success={alerta.success}
@@ -105,10 +105,10 @@ export default function AdicionarConta() {
           )}
 
           <div className="mb-8">
-            <h1 className="text-2xl md:text-3xl font-bold text-violet-900">
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-900">
               Adicionar Conta
             </h1>
-            <p className="text-sm md:text-base text-violet-700 mt-1">
+            <p className="text-sm md:text-base text-slate-500 mt-1">
               Cadastre uma conta, carteira, cartão ou investimento para usar nas
               suas transações.
             </p>
@@ -119,7 +119,7 @@ export default function AdicionarConta() {
             className="max-w-2xl flex flex-col gap-5"
           >
             <div className="flex flex-col gap-3">
-              <label className="text-base font-semibold text-violet-900">
+              <label className="text-base font-semibold text-slate-900">
                 Nome da conta
               </label>
               <input
@@ -127,18 +127,18 @@ export default function AdicionarConta() {
                 onChange={(e) => setNome(e.target.value)}
                 type="text"
                 placeholder="Ex: Nubank, Inter, Carteira"
-                className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
               />
             </div>
 
             <div className="flex flex-col gap-3">
-              <label className="text-base font-semibold text-violet-900">
+              <label className="text-base font-semibold text-slate-900">
                 Tipo
               </label>
               <select
                 value={tipoConta}
                 onChange={(e) => setTipoConta(e.target.value as TipoConta)}
-                className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
               >
                 <option value="">Selecione o tipo da conta</option>
                 <option value="conta_corrente">Conta Corrente</option>
@@ -151,7 +151,7 @@ export default function AdicionarConta() {
 
             {tipoConta === "cartao" ? (
               <div className="flex flex-col gap-3">
-                <label className="text-base font-semibold text-violet-900">
+                <label className="text-base font-semibold text-slate-900">
                   Limite Total
                 </label>
                 <input
@@ -160,13 +160,13 @@ export default function AdicionarConta() {
                   type="number"
                   step="0.01"
                   placeholder="Ex: 500.00"
-                  className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
                 />
-                <p className="text-xs text-violet-600">
+                <p className="text-xs text-slate-400">
                   Caso não preencha, o valor será 0
                 </p>
 
-                <label className="text-base font-semibold text-violet-900">
+                <label className="text-base font-semibold text-slate-900">
                   Data Fechamento da fatura
                 </label>
                 <input
@@ -175,10 +175,10 @@ export default function AdicionarConta() {
                   type="number"
                   step="0.01"
                   placeholder="Ex: 14"
-                  className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
                 />
 
-                <label className="text-base font-semibold text-violet-900">
+                <label className="text-base font-semibold text-slate-900">
                   Data Vencimento da fatura
                 </label>
                 <input
@@ -187,12 +187,12 @@ export default function AdicionarConta() {
                   type="number"
                   step="0.01"
                   placeholder="Ex: 21"
-                  className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
                 />
               </div>
             ) : (
               <div className="flex flex-col gap-3">
-                <label className="text-base font-semibold text-violet-900">
+                <label className="text-base font-semibold text-slate-900">
                   Saldo inicial
                 </label>
                 <input
@@ -201,9 +201,9 @@ export default function AdicionarConta() {
                   type="number"
                   step="0.01"
                   placeholder="Ex: 500.00"
-                  className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
                 />
-                <p className="text-xs text-violet-600">
+                <p className="text-xs text-slate-400">
                   Caso não preencha, o valor será 0
                 </p>
               </div>
@@ -213,7 +213,7 @@ export default function AdicionarConta() {
               <button
                 type="submit"
                 disabled={salvando}
-                className="px-5 py-3 bg-violet-700 text-white rounded-lg hover:bg-violet-800 transition-colors disabled:opacity-60"
+                className="px-5 py-3 bg-slate-950 text-white rounded-xl hover:bg-emerald-700 transition-colors disabled:opacity-60"
               >
                 {salvando ? "Salvando..." : "Adicionar conta"}
               </button>
@@ -221,7 +221,7 @@ export default function AdicionarConta() {
               <button
                 type="button"
                 onClick={() => router.push("/dashboard")}
-                className="px-5 py-3 bg-violet-100 text-violet-800 rounded-lg hover:bg-violet-200 transition-colors"
+                className="secondary-button"
               >
                 Cancelar
               </button>

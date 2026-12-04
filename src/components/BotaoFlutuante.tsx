@@ -2,8 +2,12 @@ import { Plus } from "lucide-react";
 
 export default function BotaoFlutuante({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="fixed bottom-6 right-6 bg-purple-950 text-white p-4 rounded-full cursor-pointer shadow-lg hover:bg-purple-700 transition">
-      <Plus />
+    <button
+      onClick={onClick}
+      aria-label="Adicionar transação"
+      className="fixed bottom-5 right-5 z-10 flex size-14 cursor-pointer items-center justify-center rounded-full bg-slate-950 text-white shadow-xl transition hover:bg-emerald-700 sm:hidden"
+    >
+      <Plus size={22} />
     </button>
   );
 }

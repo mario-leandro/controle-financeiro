@@ -207,13 +207,13 @@ export default function AddGanho() {
   const isCartao = categoriaSelecionada?.nome?.toLowerCase().includes("cartao");
 
   return (
-    <div className="w-full h-screen flex flex-col items-center justify-center">
-      <div className="w-full h-full flex flex-row justify-start items-start p-3 md:p-5 gap-5">
+    <div className="min-h-screen bg-[#f5f7f8]">
+      <div className="mx-auto flex min-h-screen max-w-[1600px] gap-5 p-3 md:p-5">
         <NavegacaoUsuario />
 
         <form
           onSubmit={handleSubmit}
-          className="w-full h-full bg-violet-50 flex flex-col justify-start items-start gap-5 rounded-2xl p-5 shadow-lg overflow-auto"
+          className="surface min-w-0 flex-1 flex flex-col gap-5 p-5 pt-14 md:p-8 md:pt-8"
         >
           {alerta && (
             <Alerta
@@ -223,12 +223,12 @@ export default function AddGanho() {
             />
           )}
 
-          <h1 className="text-lg md:text-2xl font-bold text-violet-900">
+          <h1 className="page-heading">
             Adicionar Nova Transação
           </h1>
 
           <div className="w-full flex flex-col gap-3">
-            <label className="text-base font-semibold text-violet-900">
+            <label className="text-base font-semibold text-slate-900">
               Tipo
             </label>
             <select
@@ -238,7 +238,7 @@ export default function AddGanho() {
                 setCategoria("");
                 setNovaCategoria("");
               }}
-              className="w-full p-3 rounded-lg border border-violet-300"
+              className="w-full p-3 rounded-lg border border-slate-200"
             >
               <option value="receita">Receita</option>
               <option value="despesa">Despesa</option>
@@ -246,13 +246,13 @@ export default function AddGanho() {
           </div>
 
           <div className="w-full flex flex-col gap-3">
-            <label className="text-base font-semibold text-violet-900">
+            <label className="text-base font-semibold text-slate-900">
               Categoria
             </label>
             <select
               value={categoria}
               onChange={(e) => setCategoria(e.target.value)}
-              className="w-full p-3 rounded-lg border border-violet-300"
+              className="w-full p-3 rounded-lg border border-slate-200"
             >
               <option value="">Selecione uma categoria</option>
 
@@ -271,19 +271,19 @@ export default function AddGanho() {
                 onChange={(e) => setNovaCategoria(e.target.value)}
                 type="text"
                 placeholder="Digite a nova categoria"
-                className="w-full p-3 rounded-lg border border-violet-300"
+                className="w-full p-3 rounded-lg border border-slate-200"
               />
             )}
           </div>
 
           <div className="w-full flex flex-col gap-3">
-            <label className="text-base font-semibold text-violet-900">
+            <label className="text-base font-semibold text-slate-900">
               Conta
             </label>
             <select
               value={conta}
               onChange={(e) => setConta(e.target.value)}
-              className="w-full p-3 rounded-lg border border-violet-300"
+              className="w-full p-3 rounded-lg border border-slate-200"
             >
               <option value="">Selecione uma conta</option>
 
@@ -302,26 +302,26 @@ export default function AddGanho() {
                 onChange={(e) => setNovaConta(e.target.value)}
                 type="text"
                 placeholder="Digite o nome da conta"
-                className="w-full p-3 rounded-lg border border-violet-300"
+                className="w-full p-3 rounded-lg border border-slate-200"
               />
             )}
           </div>
 
           <div className="w-full flex flex-col gap-3">
-            <label className="text-base font-semibold text-violet-900">
+            <label className="text-base font-semibold text-slate-900">
               Descrição
             </label>
             <input
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               type="text"
-              className="w-full p-3 rounded-lg border border-violet-300"
+              className="w-full p-3 rounded-lg border border-slate-200"
               placeholder="Ex: Salário, Freelance, etc."
             />
           </div>
 
           <div className="w-full flex flex-col gap-3">
-            <label className="text-base font-semibold text-violet-900">
+            <label className="text-base font-semibold text-slate-900">
               Valor
             </label>
             <input
@@ -329,14 +329,14 @@ export default function AddGanho() {
               onChange={(e) => setValor(e.target.value)}
               type="number"
               step="0.01"
-              className="w-full p-3 rounded-lg border border-violet-300"
+              className="w-full p-3 rounded-lg border border-slate-200"
               placeholder="Ex: 2500.00"
             />
           </div>
 
           {isCartao && (
             <div className="w-full flex flex-col gap-3">
-              <label className="text-base font-semibold text-violet-900">
+              <label className="text-base font-semibold text-slate-900">
                 Método de Pagamento
               </label>
               <select
@@ -344,7 +344,7 @@ export default function AddGanho() {
                 onChange={(e) =>
                   setMetodoPagamento(e.target.value as MetodoPagamento)
                 }
-                className="w-full p-3 rounded-lg border border-violet-300"
+                className="w-full p-3 rounded-lg border border-slate-200"
               >
                 <option value="debito">Débito</option>
                 <option value="credito">Crédito</option>
@@ -354,7 +354,7 @@ export default function AddGanho() {
 
           {isCartao && metodoPagamento === "credito" && (
             <div className="w-full flex flex-col gap-3">
-              <label className="text-base font-semibold text-violet-900">
+              <label className="text-base font-semibold text-slate-900">
                 Número de Parcelas
               </label>
               <input
@@ -362,31 +362,31 @@ export default function AddGanho() {
                 onChange={(e) => setParcelas(Number(e.target.value))}
                 type="number"
                 min="1"
-                className="w-full p-3 rounded-lg border border-violet-300"
+                className="w-full p-3 rounded-lg border border-slate-200"
               />
             </div>
           )}
 
           <div className="w-full flex flex-col gap-3">
-            <label className="text-base font-semibold text-violet-900">
+            <label className="text-base font-semibold text-slate-900">
               Data
             </label>
             <input
               value={data}
               onChange={(e) => setData(e.target.value)}
               type="date"
-              className="w-full p-3 rounded-lg border border-violet-300"
+              className="w-full p-3 rounded-lg border border-slate-200"
             />
           </div>
 
           <div className="w-full flex flex-col gap-3">
-            <label className="text-base font-semibold text-violet-900">
+            <label className="text-base font-semibold text-slate-900">
               Observação
             </label>
             <textarea
               value={observacao}
               onChange={(e) => setObservacao(e.target.value)}
-              className="w-full p-3 rounded-lg border border-violet-300"
+              className="w-full p-3 rounded-lg border border-slate-200"
               placeholder="Detalhes adicionais"
             />
           </div>
@@ -394,7 +394,7 @@ export default function AddGanho() {
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-3 bg-violet-700 text-white rounded-lg hover:bg-violet-800 transition-colors disabled:opacity-60"
+            className="primary-button self-start"
           >
             {loading ? "Salvando..." : "Adicionar"}
           </button>

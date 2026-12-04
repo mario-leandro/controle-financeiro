@@ -1,7 +1,6 @@
 "use client";
 
 import NavegacaoUsuario from "@/components/NavegacaoUsuario";
-import Image from "next/image";
 import { useAuth } from "@/context/AuthContext";
 import { LogOut, Save, User } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -9,7 +8,7 @@ import { sendRequest } from "@/services/api";
 import { useRouter } from "next/navigation";
 
 export default function Configuracoes() {
-  const { user, setUser, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const router = useRouter();
 
   const [nome, setNome] = useState("");
@@ -66,58 +65,58 @@ export default function Configuracoes() {
   }
 
   return (
-    <div className="w-full h-screen flex justify-center items-start bg-violet-200">
-      <div className="w-full h-full flex flex-row justify-start items-start p-3 md:p-5 gap-5">
+    <div className="w-full min-h-screen bg-[#f5f7f8]">
+      <div className="mx-auto flex min-h-screen max-w-[1600px] gap-5 p-3 md:p-5">
         <NavegacaoUsuario />
 
-        <main className="w-full flex flex-col gap-5">
-          <div className="w-full bg-violet-50 rounded-2xl shadow-lg p-6 md:p-8">
+        <main className="min-w-0 flex-1 pt-14 md:pt-0">
+          <div className="surface p-5 md:p-8">
             <div className="mb-8">
-              <h1 className="text-2xl md:text-3xl font-bold text-violet-900">
+              <h1 className="page-heading">
                 Configurações
               </h1>
-              <p className="text-sm md:text-base text-violet-700 mt-1">
+              <p className="text-sm md:text-base text-slate-500 mt-1">
                 Gerencie suas informações de perfil.
               </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8">
-              <section className="flex flex-col items-center justify-start bg-white rounded-2xl shadow-sm p-6">
+              <section className="surface flex flex-col items-center justify-start p-6">
                 {fotoUrl ? (
                   <img
-                    className="w-28 h-28 rounded-full object-cover border-4 border-violet-200"
+                    className="w-28 h-28 rounded-full object-cover border-4 border-slate-200"
                     src={fotoUrl}
                     alt={`Foto do usuário ${nome || "Usuário"}`}
                     width={112}
                     height={112}
                   />
                 ) : (
-                  <div className="w-28 h-28 rounded-full bg-violet-100 flex items-center justify-center border-4 border-violet-200">
-                    <User className="w-14 h-14 text-violet-700" />
+                  <div className="flex size-28 items-center justify-center rounded-full border-4 border-emerald-100 bg-emerald-50">
+                    <User className="size-14 text-emerald-700" />
                   </div>
                 )}
 
-                <h2 className="mt-4 text-lg font-bold text-violet-900">
+                <h2 className="mt-4 text-lg font-bold text-slate-900">
                   {nome || user?.email?.split("@")[0] || "Usuário"}
                 </h2>
 
-                <p className="text-sm text-violet-600 break-all text-center">
+                <p className="text-sm text-slate-400 break-all text-center">
                   {email}
                 </p>
               </section>
 
-              <section className="bg-white rounded-2xl shadow-sm p-6 flex flex-col gap-5">
+              <section className="surface flex flex-col gap-5 p-6">
                 <div>
-                  <h2 className="text-xl font-bold text-violet-900">
+                  <h2 className="text-xl font-bold text-slate-900">
                     Dados pessoais
                   </h2>
-                  <p className="text-sm text-violet-600">
+                  <p className="text-sm text-slate-400">
                     Atualize seu nome e sua foto de perfil.
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <label className="text-sm font-semibold text-violet-900">
+                  <label className="text-sm font-semibold text-slate-900">
                     Nome
                   </label>
                   <input
@@ -125,30 +124,31 @@ export default function Configuracoes() {
                     onChange={(e) => setNome(e.target.value)}
                     type="text"
                     placeholder="Seu nome"
-                    className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
                   />
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <label className="text-sm font-semibold text-violet-900">
+                  <label className="text-sm font-semibold text-slate-900">
                     URL da foto
                   </label>
                   <input
                     value={fotoUrl}
                     onChange={(e) => setFotoUrl(e.target.value)}
-                    type="file"
-                    className="w-full p-3 rounded-lg border border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    type="url"
+                    placeholder="https://exemplo.com/foto.jpg"
+                    className="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
                   />
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <label className="text-sm font-semibold text-violet-900">
+                  <label className="text-sm font-semibold text-slate-900">
                     Email
                   </label>
                   <input
                     value={email}
                     disabled
-                    className="w-full p-3 rounded-lg border border-violet-200 bg-violet-50 text-violet-700 cursor-not-allowed"
+                    className="w-full p-3 rounded-lg border border-slate-200 bg-white text-slate-500 cursor-not-allowed"
                   />
                 </div>
 
@@ -156,7 +156,7 @@ export default function Configuracoes() {
                   <button
                     onClick={handleUpdateProfile}
                     disabled={loading}
-                    className="flex items-center justify-center gap-2 px-5 py-3 bg-violet-700 text-white rounded-lg hover:bg-violet-800 transition-colors disabled:opacity-60"
+                    className="flex items-center justify-center gap-2 px-5 py-3 bg-slate-950 text-white rounded-xl hover:bg-emerald-700 transition-colors disabled:opacity-60"
                   >
                     <Save size={18} />
                     {loading ? "Salvando..." : "Salvar alterações"}
@@ -164,7 +164,7 @@ export default function Configuracoes() {
 
                   <button
                     onClick={handleLogout}
-                    className="flex items-center justify-center gap-2 px-5 py-3 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-rose-700 transition hover:bg-rose-100"
                   >
                     <LogOut size={18} />
                     Sair da conta

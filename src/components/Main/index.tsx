@@ -3,7 +3,6 @@
 import SaldoCard from "@/components/SaldoCard";
 import Contas from "@/components/Contas";
 import TransacoesRecebidas from "@/components/TransacoesRecentes";
-import NavegacaoUsuario from "@/components/NavegacaoUsuario";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -20,6 +19,9 @@ import type {
 } from "@/types/financeiro";
 import CartaoCard from "../CartãoCard";
 import { withTimeout } from "@/utils/utils";
+import AppShell from "@/components/AppShell";
+import { ArrowRight, Plus } from "lucide-react";
+import Link from "next/link";
 
 export default function Main() {
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -42,21 +44,14 @@ export default function Main() {
     try {
       setDashboardLoading(true);
 
-      // console.log("buscando contas");
       const accountsData = await withTimeout(getAccounts(user.id));
-      // console.log("contas carregadas");
-
-      // console.log("buscando transações");
       const transactionsData = await withTimeout(getTransactions(user.id));
-      console.log(transactionsData);
-      // console.log("transações carregadas");
 
       setAccounts(accountsData);
       setTransactions(transactionsData);
     } catch (error) {
       console.error("Erro ao carregar dashboard:", error);
     } finally {
-      console.log("finalizou dashboard");
       setDashboardLoading(false);
     }
   }, [user]);
@@ -77,8 +72,8 @@ export default function Main() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Carregando autenticação ...</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f7f8]">
+        <div className="size-8 animate-spin rounded-full border-2 border-slate-200 border-t-emerald-600" />
       </div>
     );
   }
@@ -87,8 +82,8 @@ export default function Main() {
 
   if (dashboardLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Carregando Dashboard ...</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f7f8]">
+        <div className="size-8 animate-spin rounded-full border-2 border-slate-200 border-t-emerald-600" />
       </div>
     );
   }
@@ -107,21 +102,43 @@ export default function Main() {
   const saldoTotal = calcularSaldoTotal(contasComSaldoReal, transactions);
 
   return (
-    <div className="w-full h-screen flex justify-center items-start">
-      <div className="w-full h-full flex flex-row justify-start items-start p-3 md:p-5 gap-5">
-        <NavegacaoUsuario />
+    <AppShell>
+      <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-sm font-medium text-emerald-700">Visão geral</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950 md:text-3xl">
+            Olá, {user.nome || "usuário"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Acompanhe sua saúde financeira em um só lugar.
+          </p>
+        </div>
+        <Link href="/transacoes/receita" className="primary-button">
+          <Plus size={17} />
+          Nova transação
+        </Link>
+      </header>
 
-        <div className="w-full h-full flex flex-col gap-5">
-          <SaldoCard saldo={saldoTotal} />
-
-          <div className="flex flex-col lg:flex-row gap-5">
-            <CartaoCard cartoes={cartoes} />
-            <Contas accounts={contasComSaldo} />
-          </div>
-
-          <TransacoesRecebidas transactions={transactions} />
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
+        <SaldoCard saldo={saldoTotal} />
+        <div className="surface flex flex-col justify-center p-6">
+          <p className="text-sm font-medium text-slate-500">Organização financeira</p>
+          <p className="mt-2 text-xl font-semibold text-slate-900">Tudo sob controle</p>
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            Registre suas movimentações para manter seus saldos sempre atualizados.
+          </p>
+          <Link href="/transacoes" className="mt-4 flex items-center gap-2 text-sm font-semibold text-emerald-700">
+            Ver todas as transações <ArrowRight size={15} />
+          </Link>
         </div>
       </div>
-    </div>
+
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
+        <CartaoCard cartoes={cartoes} />
+        <Contas accounts={contasComSaldo} />
+      </div>
+
+      <TransacoesRecebidas transactions={transactions} />
+    </AppShell>
   );
 }

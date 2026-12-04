@@ -1,54 +1,52 @@
 import type { AccountWithBalance } from "@/types/financeiro";
-import { Landmark } from "lucide-react";
+import { Landmark, Plus } from "lucide-react";
+import Link from "next/link";
 
-interface ContasProps {
-  accounts: AccountWithBalance[];
-}
+export default function Contas({ accounts }: { accounts: AccountWithBalance[] }) {
+  const regularAccounts = accounts.filter((account) => account.tipo !== "cartao");
 
-export default function Contas({ accounts }: ContasProps) {
   return (
-    <div className="w-full h-auto bg-violet-50 rounded-2xl shadow-sm p-3 md:p-5">
-      <div className="h-full flex flex-col justify-between gap-3">
-        <div className="flex flex-row items-center gap-2">
-          <Landmark className="text-violet-900" />
-          <h2 className="flex flex-row text-base lg:text-lg font-bold text-violet-900 mr-4">
-            Contas
+    <section className="surface p-5 md:p-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+            <Landmark size={18} className="text-emerald-600" />
+            Minhas contas
           </h2>
+          <p className="mt-1 text-xs text-slate-400">Saldos atualizados</p>
         </div>
-
-        {accounts.length === 0 ? (
-          <p className="text-gray-500">Nenhuma conta cadastrada.</p>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {accounts
-              .filter((account) => account.tipo !== "cartao")
-              .map((account) => (
-                <div
-                  key={account.id}
-                  className="flex items-center justify-between rounded-lg border p-3"
-                >
-                  <div>
-                    <p className="font-semibold text-violet-900">
-                      {account.nome}
-                    </p>
-                    <p className="text-sm text-gray-500 capitalize">
-                      {account.tipo.replace("_", " ")}
-                    </p>
-                  </div>
-
-                  <span className="font-bold text-violet-700">
-                    <p>
-                      {Number(account.saldo_atual).toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL",
-                      })}
-                    </p>
-                  </span>
-                </div>
-              ))}
-          </div>
-        )}
+        <Link href="/adicionar/conta" className="rounded-lg p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-700" aria-label="Adicionar conta">
+          <Plus size={19} />
+        </Link>
       </div>
-    </div>
+
+      {regularAccounts.length === 0 ? (
+        <div className="py-10 text-center">
+          <p className="text-sm font-medium text-slate-600">Nenhuma conta cadastrada</p>
+          <Link href="/adicionar/conta" className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline">
+            Adicione sua primeira conta
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-5 flex flex-col gap-1">
+          {regularAccounts.map((account) => (
+            <div key={account.id} className="flex items-center justify-between rounded-xl px-2 py-3 transition hover:bg-slate-50">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                  <Landmark size={18} />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-slate-800">{account.nome}</p>
+                  <p className="text-xs capitalize text-slate-400">{account.tipo.replace("_", " ")}</p>
+                </div>
+              </div>
+              <p className="text-sm font-semibold text-slate-800">
+                {Number(account.saldo_atual).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
