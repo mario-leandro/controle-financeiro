@@ -28,14 +28,16 @@ export default function Configuracoes() {
     try {
       setLoading(true);
 
-      const response = await sendRequest({
+      const payload = {
         type: "auth",
         action: "update_profile",
         data: {
           nome,
           foto_url: fotoUrl || null,
         },
-      });
+      };
+
+      const response = await sendRequest(payload, "POST", "/auth/update_profile");
 
       if (!response.success) {
         throw new Error(response.message || "Erro ao atualizar perfil");

@@ -13,8 +13,8 @@ type User = {
 type AuthContextType = {
   user: User | null;
   loading: boolean;
-  signIn: (email: string, senha: string) => Promise<void>;
-  signUp: (nome: string, email: string, senha: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string) => Promise<void>;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
   signOut: () => Promise<void> | void;
 };
@@ -52,41 +52,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loadUser();
   }, []);
 
-  async function signIn(email: string, senha: string) {
-    const response = await sendRequest({
-      type: "auth",
-      action: "login",
-      data: { email, senha },
-    });
+  async function signIn(email: string, password: string) {
+    const payload = { email, password };
+
+    const response = await sendRequest(payload, "POST", "/auth/login");
 
     if (!response.success) {
       throw new Error(
         response.message || response.error || "Erro ao fazer login",
       );
     }
-
-    const accessToken = response.access_token ?? response.data?.access_token;
-    const refreshToken = response.refresh_token ?? response.data?.refresh_token;
-    const usuario =
-      response.usuario ?? response.data?.user ?? response.data?.usuario;
-
-    if (!accessToken || !refreshToken || !usuario) {
-      throw new Error("Resposta de login inválida");
-    }
-
-    localStorage.setItem("access_token", accessToken);
-    localStorage.setItem("refresh_token", refreshToken);
-    localStorage.setItem("user", JSON.stringify(usuario));
-
-    setUser(usuario);
   }
 
-  async function signUp(nome: string, email: string, senha: string) {
-    const response = await sendRequest({
-      type: "auth",
-      action: "register",
-      data: { nome, email, senha },
-    });
+  async function signUp(name: string, email: string, password: string) {
+    const payload = { name, email, password };
+
+    const response = await sendRequest(payload, "POST", "/auth/register");
 
     if (!response.success) {
       throw new Error(
@@ -98,13 +79,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function getMe() {
-    const response = await sendRequest({
-      type: "auth",
-      action: "me",
-      data: {
-        usuario_id: user?.id,
-      },
-    });
+    const payload = { usuario_id: user?.id, };
+
+    const response = await sendRequest(payload, "POST", "/auth/me");
 
     if (!response.success) {
       throw new Error(

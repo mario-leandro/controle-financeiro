@@ -1,14 +1,8 @@
-type Payload = {
-  type: string;
-  action: string;
-  data?: any;
-};
-
-export async function sendRequest(payload: Payload, retry = true) {
+export async function sendRequest(payload, method = "POST", path = "", retry = true) {
   const token = localStorage.getItem("access_token");
 
-  let response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}`, {
-    method: "POST",
+  let response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
+    method: method,
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -22,7 +16,7 @@ export async function sendRequest(payload: Payload, retry = true) {
     const refreshed = await refreshAccessToken();
 
     if (refreshed) {
-      return sendRequest(payload, false);
+      return sendRequest(payload, method, path, false);
     }
   }
 
@@ -42,11 +36,11 @@ async function refreshAccessToken() {
     },
   };
 
-  const response = await sendRequest(payload, false);
+  const response = await sendRequest(payload, "POST", "/auth/refresh", false);
 
-  const result = await response.json();
+  const result = response;
 
-  if (!response.ok || !result.access_token) {
+  if (!result.access_token) {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     localStorage.removeItem("user");
