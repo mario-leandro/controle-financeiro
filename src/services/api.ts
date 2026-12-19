@@ -1,18 +1,47 @@
-export async function sendRequest(payload, method = "POST", path = "", retry = true) {
-  const token = localStorage.getItem("access_token");
 
-  let response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
-    method: method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify(payload),
-  });
+let refreshPromise: Promise<boolean> | null = null;
 
-  let result = await response.json();
+export async function sendRequest(
+  payload: object = {},
+  method: string = "POST",
+  path: string = "",
+  retry: boolean = true
+) {
+  method = method.toUpperCase();
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-  if (response.status === 401 && retry) {
+  if (!apiUrl) {
+    throw new Error("NEXT_PUBLIC_API_URL não está configurada.");
+  }
+
+  const response = await fetch(
+    `${apiUrl}${path}`,
+    {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: ["GET", "HEAD"].includes(method)
+        ? undefined
+        : JSON.stringify(payload),
+    }
+  );
+
+  const result = await response.json();
+
+  const excludedPaths = [
+    "/auth/login",
+    "/auth/register",
+    "/auth/refresh",
+    "/auth/logout",
+  ];
+
+  if (
+    response.status === 401 &&
+    retry &&
+    !excludedPaths.includes(path)
+  ) {
     const refreshed = await refreshAccessToken();
 
     if (refreshed) {
@@ -20,35 +49,29 @@ export async function sendRequest(payload, method = "POST", path = "", retry = t
     }
   }
 
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.message || result.error || `Erro na requisição (${response.status})`,
+    );
+  }
+
   return result;
 }
 
-async function refreshAccessToken() {
-  const refreshToken = localStorage.getItem("refresh_token");
-
-  if (!refreshToken) return false;
-
-  let payload = {
-    type: "auth",
-    action: "refresh_token",
-    data: {
-      refresh_token: refreshToken,
-    },
-  };
-
-  const response = await sendRequest(payload, "POST", "/auth/refresh", false);
-
-  const result = response;
-
-  if (!result.access_token) {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    localStorage.removeItem("user");
-    return false;
+async function refreshAccessToken(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = sendRequest(
+      {},
+      "POST",
+      "/auth/refresh",
+      false
+    )
+      .then((response) => response.success === true)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
   }
 
-  localStorage.setItem("access_token", result.access_token);
-  localStorage.setItem("refresh_token", result.refresh_token);
-
-  return true;
+  return refreshPromise;
 }

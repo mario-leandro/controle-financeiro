@@ -47,6 +47,11 @@ export default function AddGanho() {
     message: string;
   } | null>(null);
 
+  const contaSelecionada = accounts.find(
+    (item) => String(item.id) === String(conta),
+  );
+  const isCartao = contaSelecionada?.tipo === "cartao";
+
   useEffect(() => {
     async function loadInitialData() {
       try {
@@ -104,7 +109,7 @@ export default function AddGanho() {
       return;
     }
 
-    if (conta === "cartao") {
+    if (isCartao) {
       if (!metodoPagamento || !parcelas) {
         setAlerta({
           success: false,
@@ -199,12 +204,6 @@ export default function AddGanho() {
       </div>
     );
   }
-
-  const categoriaSelecionada = categories.find(
-    (item) => String(item.id) === String(categoria),
-  );
-
-  const isCartao = categoriaSelecionada?.nome?.toLowerCase().includes("cartao");
 
   return (
     <div className="min-h-screen bg-[#f5f7f8]">

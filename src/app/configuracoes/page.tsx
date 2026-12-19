@@ -8,7 +8,7 @@ import { sendRequest } from "@/services/api";
 import { useRouter } from "next/navigation";
 
 export default function Configuracoes() {
-  const { user, signOut } = useAuth();
+  const { user, setUser, signOut } = useAuth();
   const router = useRouter();
 
   const [nome, setNome] = useState("");
@@ -25,6 +25,11 @@ export default function Configuracoes() {
   }, [user]);
 
   async function handleUpdateProfile() {
+    if (!user) {
+      alert("Usuário não autenticado.");
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -33,7 +38,6 @@ export default function Configuracoes() {
         action: "update_profile",
         data: {
           nome,
-          foto_url: fotoUrl || null,
         },
       };
 
@@ -46,13 +50,18 @@ export default function Configuracoes() {
       const updatedUser = {
         ...user,
         nome,
-        foto_url: fotoUrl || null,
       };
 
       localStorage.setItem("user", JSON.stringify(updatedUser));
-      // setUser(updatedUser);
+      setUser(updatedUser);
 
-      alert("Perfil atualizado com sucesso!");
+      const photoChanged = fotoUrl !== (user.foto_url || "");
+      setFotoUrl(user.foto_url || "");
+      alert(
+        photoChanged
+          ? "Nome atualizado. A foto de perfil ainda não é persistida pelo backend."
+          : "Perfil atualizado com sucesso!",
+      );
     } catch (error) {
       console.error(error);
       alert("Erro ao atualizar perfil.");
@@ -62,8 +71,13 @@ export default function Configuracoes() {
   }
 
   async function handleLogout() {
-    await signOut();
-    router.push("/auth/login");
+    try {
+      await signOut();
+    } catch (error) {
+      console.error("Erro ao encerrar sessão no servidor:", error);
+    } finally {
+      router.push("/auth/login");
+    }
   }
 
   return (

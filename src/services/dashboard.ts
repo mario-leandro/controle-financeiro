@@ -51,7 +51,9 @@ export function calcularSaldoPorConta(
 ) {
   return accounts.map((account) => {
     const movimentacaoConta = transactions
-      .filter((transaction) => transaction.account_id === account.id)
+      .filter(
+        (transaction) => String(transaction.account_id) === String(account.id),
+      )
       .reduce((total, transaction) => {
         const valor = Number(transaction.valor);
 

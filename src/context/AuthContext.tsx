@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { sendRequest } from "@/services/api";
 
 type User = {
@@ -24,11 +31,10 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const sessionCheckStarted = useRef(false);
 
-  async function loadUser() {
-    const token = localStorage.getItem("access_token");
-
-    if (!token) {
+  const loadUser = useCallback(async () => {
+    if (!localStorage.getItem("user")) {
       setLoading(false);
       return;
     }
@@ -46,11 +52,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    loadUser();
-  }, []);
+    if (sessionCheckStarted.current) return;
+    sessionCheckStarted.current = true;
+    void loadUser();
+  }, [loadUser]);
 
   async function signIn(email: string, password: string) {
     const payload = { email, password };
@@ -62,6 +70,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         response.message || response.error || "Erro ao fazer login",
       );
     }
+
+    const usuario = response.data;
+
+    if (!usuario) {
+      throw new Error("O servidor não retornou os dados do usuário.");
+    }
+
+    localStorage.setItem("user", JSON.stringify(usuario));
+    setUser(usuario);
   }
 
   async function signUp(name: string, email: string, password: string) {
@@ -74,14 +91,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         response.message || response.error || "Erro ao criar conta",
       );
     }
-
-    setUser(response.usuario);
   }
 
   async function getMe() {
-    const payload = { usuario_id: user?.id, };
-
-    const response = await sendRequest(payload, "POST", "/auth/me");
+    const response = await sendRequest({}, "GET", "/auth/me");
 
     if (!response.success) {
       throw new Error(
@@ -89,14 +102,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
     }
 
-    return response.usuario;
+    return response.data;
   }
 
-  function signOut() {
+  async function signOut() {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     localStorage.removeItem("user");
     setUser(null);
+
+    const response = await sendRequest({}, "POST", "/auth/logout", false);
+
+    if (!response.success) {
+      throw new Error(response.message || "Erro ao encerrar sessão");
+    }
   }
 
   return (

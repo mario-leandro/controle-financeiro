@@ -44,8 +44,10 @@ export default function Main() {
     try {
       setDashboardLoading(true);
 
-      const accountsData = await withTimeout(getAccounts(user.id));
-      const transactionsData = await withTimeout(getTransactions(user.id));
+      const [accountsData, transactionsData] = await Promise.all([
+        withTimeout(getAccounts(user.id)),
+        withTimeout(getTransactions(user.id)),
+      ]);
 
       setAccounts(accountsData);
       setTransactions(transactionsData);

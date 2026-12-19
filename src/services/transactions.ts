@@ -13,7 +13,7 @@ export async function getAccounts() {
     data: {},
   });
 
-  return Array.isArray(response.data) ? response.data : [];
+  return response.data;
 }
 
 export async function criarConta({
@@ -49,7 +49,7 @@ export async function getCategories(tipo: TipoTransacao) {
     data: { tipo },
   });
 
-  return Array.isArray(response.data) ? response.data : [];
+  return response.data;
 }
 
 export async function criarCategoria({
@@ -71,7 +71,7 @@ export async function criarCategoria({
     },
   });
 
-  return Array.isArray(response.data) ? response.data : [];
+  return response.data;
 }
 
 export async function getTransactions(user_id: number) {
@@ -91,6 +91,8 @@ export async function criarTransacao({
   tipo,
   descricao,
   valor,
+  metodo_pagamento,
+  parcelas,
   data_transacao,
   observacao,
 }: CriarTransacaoParams) {
@@ -104,10 +106,12 @@ export async function criarTransacao({
       tipo,
       descricao,
       valor,
+      metodo_pagamento,
+      parcelas,
       data_transacao: data_transacao,
       observacao: observacao || null,
     },
   });
 
-  return Array.isArray(response.data) ? response.data : [];
+  return response.data;
 }
